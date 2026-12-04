@@ -44,7 +44,11 @@ internal sealed class AsyncByteStreamTransfer : IDisposable
         _readToBufferTask = Task.Run(ReadBufferAsync);
     }
 
-    public void Dispose() => _cts.Cancel();
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
 
     private async Task ReadBufferAsync()
     {
@@ -72,6 +76,10 @@ internal sealed class AsyncByteStreamTransfer : IDisposable
             return;
         }
         catch (OperationCanceledException)
+        {
+            return;
+        }
+        catch (ObjectDisposedException)
         {
             return;
         }
